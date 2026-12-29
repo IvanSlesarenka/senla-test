@@ -84,17 +84,19 @@ public class TradingPairServiceTest extends UnitTestProperties {
     @Test
     void getAveragePrice_shouldReturnAveragePrice() {
         TradingPair tradingPair = testTradingPair();
+        OffsetDateTime from = OffsetDateTime.now();
+        OffsetDateTime to = from.plusHours(1);
         AveragePriceResponseDto averagePriceResponseDto = Mockito.mock(AveragePriceResponseDto.class);
         TradingPairRequestDto tradingPairRequestDto = new TradingPairRequestDto(
                 SYMBOL,
-                OffsetDateTime.now(),
-                OffsetDateTime.now()
+                from,
+                to
         );
 
         when(tradingPairRepository.findBySymbolAndFetchedAtGreaterThanEqualAndFetchedAtLessThan(
                 SYMBOL,
-                LocalDateTime.now(),
-                LocalDateTime.now()
+                from.toLocalDateTime(),
+                to.toLocalDateTime()
         ))
                 .thenReturn(List.of(tradingPair));
 
