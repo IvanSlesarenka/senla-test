@@ -112,5 +112,5 @@ jobs:
       - name: Build and push Docker image
         run: |
           IMAGE_NAME=$(echo "${{ secrets.DOCKER_USERNAME }}/senla-test" | tr '[:upper:]' '[:lower:]')
-          docker build -t $IMAGE_NAME:${{ github.sha }} ./senla-test
+          docker build -t $IMAGE_NAME:${{ github.sha }} .
           docker push $IMAGE_NAME:${{ github.sha }}
