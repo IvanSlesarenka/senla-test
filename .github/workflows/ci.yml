@@ -29,7 +29,7 @@ jobs:
             ${{ runner.os }}-maven-
 
       - name: Build project
-        run: mvn -B -f senla-test/pom.xml clean compile
+        run: mvn -B clean compile
 
 
   test:
@@ -48,16 +48,16 @@ jobs:
           java-version: 21
 
       - name: Run unit tests with coverage
-        run: mvn -B -f senla-test/pom.xml clean test jacoco:report
+        run: mvn -B clean test jacoco:report
 
       - name: Verify Jacoco report exists
-        run: ls -la senla-test/target/site/jacoco/
+        run: ls -la target/site/jacoco/
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
-          path: senla-test/target/site/jacoco/
+          path: target/site/jacoco/
 
 
   code_analysis:
@@ -74,19 +74,19 @@ jobs:
           java-version: 21
 
       - name: Build project before SonarCloud
-        run: mvn -B -f senla-test/pom.xml clean compile -DskipTests
+        run: mvn -B clean compile -DskipTests
 
       - name: Download coverage report
         uses: actions/download-artifact@v4
         with:
           name: coverage-report
-          path: senla-test/target/site/jacoco
+          path: target/site/jacoco
 
       - name: Run SonarCloud analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          mvn -B -f senla-test/pom.xml org.sonarsource.scanner.maven:sonar-maven-plugin:4.0.0.4121:sonar \
+          mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:4.0.0.4121:sonar \
             -Dsonar.projectKey=ivan-slesarenka-senla-test \
             -Dsonar.organization=ivan-slesarenka \
             -Dsonar.host.url=https://sonarcloud.io \
