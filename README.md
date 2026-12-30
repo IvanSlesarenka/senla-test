@@ -30,3 +30,4 @@
   - POSTGRES_DB - *PostgreSQL database name;*
   - BINANCE_URL - *Binance API for getting trading pairs price;*
   - BINANCE_POLL_INTERVAL - *interval between scheduled trading price updates, in milliseconds.*
+- ***You can find default values in the *application.properties* file.**
