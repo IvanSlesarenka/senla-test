@@ -1,6 +1,7 @@
 package com.senla.test.service.impl;
 
 import com.senla.test.exception.DataException;
+import com.senla.test.exception.NotFoundException;
 import com.senla.test.mapper.TradingPairMapper;
 import com.senla.test.model.dto.request.TradingPairRequestDto;
 import com.senla.test.model.dto.response.AveragePriceResponseDto;
@@ -23,7 +24,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -52,8 +53,11 @@ public class TradingPairServiceImpl implements TradingPairService {
     public AveragePriceResponseDto getAveragePrice(TradingPairRequestDto tradingPairRequestDto) {
         List<TradingPair> tradingPairs = tradingPairRepository.findBySymbolAndFetchedAtGreaterThanEqualAndFetchedAtLessThan(
                 tradingPairRequestDto.symbol(),
-                tradingPairRequestDto.from().toLocalDateTime(),
-                tradingPairRequestDto.to().toLocalDateTime());
+                tradingPairRequestDto.from(),
+                tradingPairRequestDto.to());
+        if(tradingPairs.isEmpty()) {
+            throw new NotFoundException("Trading pair not found");
+        }
         return new AveragePriceResponseDto(tradingPairs.stream()
                 .map(TradingPair::getPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
@@ -61,8 +65,8 @@ public class TradingPairServiceImpl implements TradingPairService {
     }
 
     public Page<TradingPairResponseDto> getAllTradingPairs(String symbol,
-                                                           LocalDateTime from,
-                                                           LocalDateTime to,
+                                                           Instant from,
+                                                           Instant to,
                                                            int page,
                                                            int size) {
         Pageable pageable = PageRequest.of(page, size);
@@ -79,8 +83,8 @@ public class TradingPairServiceImpl implements TradingPairService {
     public TrendResponseDto getTrend (TradingPairRequestDto tradingPairRequestDto) {
         List<BigDecimal> prices = tradingPairRepository.findBySymbolAndFetchedAtGreaterThanEqualAndFetchedAtLessThan(
                         tradingPairRequestDto.symbol(),
-                        tradingPairRequestDto.from().toLocalDateTime(),
-                        tradingPairRequestDto.to().toLocalDateTime()).stream()
+                        tradingPairRequestDto.from(),
+                        tradingPairRequestDto.to()).stream()
                 .sorted(Comparator.comparing(TradingPair::getFetchedAt))
                 .map(TradingPair::getPrice)
                 .toList();
@@ -90,12 +94,18 @@ public class TradingPairServiceImpl implements TradingPairService {
         SimpleRegression simpleRegression = new SimpleRegression();
         IntStream.range(0, prices.size())
                 .forEach(i -> simpleRegression.addData(i, prices.get(i).doubleValue()));
+
+        double averagePrice = prices.stream()
+                .mapToDouble(BigDecimal::doubleValue)
+                .average()
+                .orElseThrow();
+
         return new TrendResponseDto(
                 tradingPairRequestDto.symbol(),
-                tradingPairRequestDto.from().toLocalDateTime(),
-                tradingPairRequestDto.to().toLocalDateTime(),
-                simpleRegression.getSlope() >= 0.1 ? Trend.UPWARD.toString() :
-                simpleRegression.getSlope() <= -0.1 ? Trend.DOWNWARD.toString() :
+                tradingPairRequestDto.from(),
+                tradingPairRequestDto.to(),
+                simpleRegression.getSlope() / averagePrice >= 0.001 ? Trend.UPWARD.toString() :
+                simpleRegression.getSlope() / averagePrice <= -0.001 ? Trend.DOWNWARD.toString() :
                 Trend.FLAT.toString());
     }
 }

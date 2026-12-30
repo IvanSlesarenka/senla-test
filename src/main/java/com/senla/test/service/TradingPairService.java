@@ -7,7 +7,7 @@ import com.senla.test.model.dto.wrapper.TradingPairWrapperDto;
 import com.senla.test.model.dto.response.TrendResponseDto;
 import org.springframework.data.domain.Page;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public interface TradingPairService {
 
@@ -16,8 +16,8 @@ public interface TradingPairService {
     AveragePriceResponseDto getAveragePrice(TradingPairRequestDto tradingPairRequestDto);
 
     Page<TradingPairResponseDto> getAllTradingPairs(String symbol,
-                                                    LocalDateTime from,
-                                                    LocalDateTime to,
+                                                    Instant from,
+                                                    Instant to,
                                                     int page,
                                                     int size);
 

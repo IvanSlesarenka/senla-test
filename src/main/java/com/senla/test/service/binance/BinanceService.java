@@ -9,7 +9,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 @Slf4j
@@ -27,7 +27,7 @@ public class BinanceService {
         return tradingPairRepository.save(TradingPair.builder()
                 .symbol(symbol)
                 .price(binanceClient.getTradingPair(symbol).price())
-                .fetchedAt(LocalDateTime.now())
+                .fetchedAt(Instant.now())
                 .build());
     }
 
@@ -39,7 +39,7 @@ public class BinanceService {
                 .map(s -> TradingPair.builder()
                         .symbol(s)
                         .price(binanceClient.getTradingPair(s).price())
-                        .fetchedAt(LocalDateTime.now())
+                        .fetchedAt(Instant.now())
                         .build()
                 )
                 .toList();

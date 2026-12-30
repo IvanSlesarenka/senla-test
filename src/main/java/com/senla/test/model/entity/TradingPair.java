@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.CreatedDate;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Entity
 @Table(name = "trading_pairs")
@@ -35,5 +35,5 @@ public class TradingPair {
 
     @CreatedDate
     @Column(name = "fetched_at", nullable = false)
-    private LocalDateTime fetchedAt;
+    private Instant fetchedAt;
 }

@@ -3,7 +3,7 @@ package com.senla.test.specification;
 import com.senla.test.model.entity.TradingPair;
 import org.springframework.data.jpa.domain.Specification;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public class TradingPairSpecification {
 
@@ -18,7 +18,7 @@ public class TradingPairSpecification {
         };
     }
 
-    public static Specification<TradingPair> fetchedAfter(LocalDateTime from) {
+    public static Specification<TradingPair> fetchedAfter(Instant from) {
         return (root, query, criteriaBuilder) -> {
             if (from == null) {
                 return criteriaBuilder.conjunction();
@@ -27,7 +27,7 @@ public class TradingPairSpecification {
         };
     }
 
-    public static Specification<TradingPair> fetchedBefore(LocalDateTime to) {
+    public static Specification<TradingPair> fetchedBefore(Instant to) {
         return (root, query, criteriaBuilder) -> {
             if (to == null) {
                 return criteriaBuilder.conjunction();

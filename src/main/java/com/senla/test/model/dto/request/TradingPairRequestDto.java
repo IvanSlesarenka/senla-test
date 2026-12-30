@@ -3,7 +3,7 @@ package com.senla.test.model.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 
 public record TradingPairRequestDto(
 
@@ -12,9 +12,9 @@ public record TradingPairRequestDto(
         String symbol,
 
         @NotNull
-        OffsetDateTime from,
+        Instant from,
 
         @NotNull
-        OffsetDateTime  to
+        Instant  to
 ) {
 }

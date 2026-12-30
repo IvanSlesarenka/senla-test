@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @RestController
 @RequestMapping("api/v1/trading_pairs")
@@ -49,9 +49,9 @@ public class TradingPairController {
             @RequestParam(required = false) String symbol,
 
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-            LocalDateTime from,
+            Instant from,
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-            LocalDateTime to,
+            Instant to,
 
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size

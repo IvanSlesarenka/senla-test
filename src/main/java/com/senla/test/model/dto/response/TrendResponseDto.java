@@ -1,14 +1,14 @@
 package com.senla.test.model.dto.response;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record TrendResponseDto(
 
         String symbol,
 
-        LocalDateTime startDate,
+        Instant startDate,
 
-        LocalDateTime endDate,
+        Instant endDate,
 
         String trend
 ) {

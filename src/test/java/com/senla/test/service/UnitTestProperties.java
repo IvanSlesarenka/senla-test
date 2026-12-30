@@ -10,7 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @ExtendWith(MockitoExtension.class)
 public abstract class UnitTestProperties {
@@ -34,7 +34,7 @@ public abstract class UnitTestProperties {
                 .id(1L)
                 .symbol(SYMBOL)
                 .price(BigDecimal.valueOf(2.5))
-                .fetchedAt(LocalDateTime.now())
+                .fetchedAt(Instant.now())
                 .build();
     }
 
@@ -43,7 +43,7 @@ public abstract class UnitTestProperties {
                 .id(2L)
                 .symbol(SYMBOL)
                 .price(BigDecimal.valueOf(2.8))
-                .fetchedAt(LocalDateTime.now())
+                .fetchedAt(Instant.now())
                 .build();
     }
 }

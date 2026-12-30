@@ -20,8 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -84,9 +83,8 @@ public class TradingPairServiceTest extends UnitTestProperties {
     @Test
     void getAveragePrice_shouldReturnAveragePrice() {
         TradingPair tradingPair = testTradingPair();
-        OffsetDateTime from = OffsetDateTime.now();
-        OffsetDateTime to = from.plusHours(1);
-        AveragePriceResponseDto averagePriceResponseDto = Mockito.mock(AveragePriceResponseDto.class);
+        Instant from = Instant.now();
+        Instant to = from.plusSeconds(600);
         TradingPairRequestDto tradingPairRequestDto = new TradingPairRequestDto(
                 SYMBOL,
                 from,
@@ -95,14 +93,38 @@ public class TradingPairServiceTest extends UnitTestProperties {
 
         when(tradingPairRepository.findBySymbolAndFetchedAtGreaterThanEqualAndFetchedAtLessThan(
                 SYMBOL,
-                from.toLocalDateTime(),
-                to.toLocalDateTime()
+                from,
+                to
         ))
                 .thenReturn(List.of(tradingPair));
 
         assertEquals(
                 new AveragePriceResponseDto(BigDecimal.valueOf(2.5).setScale(8)),
                 tradingPairService.getAveragePrice(tradingPairRequestDto)
+        );
+    }
+
+    @Test
+    void getAveragePrice_shouldReturnNotFoundException() {
+        TradingPair tradingPair = testTradingPair();
+        Instant from = Instant.now();
+        Instant to = from.plusSeconds(600);
+        TradingPairRequestDto tradingPairRequestDto = new TradingPairRequestDto(
+                "NOTVALID",
+                from,
+                to
+        );
+
+        when(tradingPairRepository.findBySymbolAndFetchedAtGreaterThanEqualAndFetchedAtLessThan(
+                "NOTVALID",
+                from,
+                to
+        ))
+                .thenReturn(List.of());
+
+        assertThrows(
+                NotFoundException.class,
+                () -> tradingPairService.getAveragePrice(tradingPairRequestDto)
         );
     }
 
@@ -143,8 +165,8 @@ public class TradingPairServiceTest extends UnitTestProperties {
         TradingPair tradingPair = testTradingPair();
         TradingPair tradingPair1 = testTradingPair1();
 
-        OffsetDateTime from = OffsetDateTime.now();
-        OffsetDateTime to = OffsetDateTime.now();
+        Instant from = Instant.now();
+        Instant to = Instant.now();
 
         TradingPairRequestDto tradingPairRequestDto = new TradingPairRequestDto(
                 SYMBOL,
@@ -155,16 +177,16 @@ public class TradingPairServiceTest extends UnitTestProperties {
 
         when(tradingPairRepository.findBySymbolAndFetchedAtGreaterThanEqualAndFetchedAtLessThan(
                 SYMBOL,
-                from.toLocalDateTime(),
-                to.toLocalDateTime()
+                from,
+                to
         ))
                 .thenReturn(List.of(tradingPair,tradingPair1));
 
         assertEquals(
                 new TrendResponseDto(
                         SYMBOL,
-                        from.toLocalDateTime(),
-                        to.toLocalDateTime(),
+                        from,
+                        to,
                         Trend.UPWARD.toString()
                 ),
                 tradingPairService.getTrend(tradingPairRequestDto)
@@ -175,8 +197,8 @@ public class TradingPairServiceTest extends UnitTestProperties {
     void getTrend_shouldThrowDataException() {
         TradingPair tradingPair = testTradingPair();
 
-        OffsetDateTime from = OffsetDateTime.now();
-        OffsetDateTime to = OffsetDateTime.now();
+        Instant from = Instant.now();
+        Instant to = Instant.now();
 
         TradingPairRequestDto tradingPairRequestDto = new TradingPairRequestDto(
                 SYMBOL,
@@ -187,8 +209,8 @@ public class TradingPairServiceTest extends UnitTestProperties {
 
         when(tradingPairRepository.findBySymbolAndFetchedAtGreaterThanEqualAndFetchedAtLessThan(
                 SYMBOL,
-                from.toLocalDateTime(),
-                to.toLocalDateTime()
+                from,
+                to
         ))
                 .thenReturn(List.of(tradingPair));
 

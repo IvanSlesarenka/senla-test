@@ -18,7 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.Instant;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
@@ -71,7 +71,7 @@ public class TradingPairIntegrationTest {
     }
 
     @Test
-    void getTradingPairBySymbol_shouldReturnNotFound() throws Exception {
+    void getTradingPairBySymbol_shouldThrowNotFound() throws Exception {
         mockBinanceClient(BigDecimal.valueOf(2.5));
 
         mockMvc.perform(get(URI + "/{symbol}", "NOTVALID")
@@ -86,10 +86,21 @@ public class TradingPairIntegrationTest {
 
         mockMvc.perform(get(URI + "/average_price")
                         .param("symbol", SYMBOL)
-                        .param("from", OffsetDateTime.now().minusMinutes(1).toString())
-                        .param("to", OffsetDateTime.now().plusMinutes(1).toString()))
+                        .param("from", Instant.now().minusSeconds(60).toString())
+                        .param("to", Instant.now().plusSeconds(60).toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.averagePrice").value(BigDecimal.valueOf(2.65)));
+    }
+
+    @Test
+    void getAveragePrice_shouldThrowNotFoundException() throws Exception {
+        addTradingPair();
+
+        mockMvc.perform(get(URI + "/average_price")
+                        .param("symbol", "NOTVALID")
+                        .param("from", Instant.now().minusSeconds(60).toString())
+                        .param("to", Instant.now().plusSeconds(60).toString()))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -110,20 +121,20 @@ public class TradingPairIntegrationTest {
 
         mockMvc.perform(get(URI + "/trend")
                         .param("symbol", SYMBOL)
-                        .param("from", OffsetDateTime.now().minusMinutes(1).toString())
-                        .param("to", OffsetDateTime.now().plusMinutes(1).toString()))
+                        .param("from", Instant.now().minusSeconds(60).toString())
+                        .param("to", Instant.now().plusSeconds(60).toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.trend").value(Trend.UPWARD.toString()));
     }
 
     @Test
-    void getTrend_shouldReturnDataException() throws Exception{
+    void getTrend_shouldThrowDataException() throws Exception{
         addTradingPair();
 
         mockMvc.perform(get(URI + "/trend")
                         .param("symbol", SYMBOL)
-                        .param("from", OffsetDateTime.now().minusMinutes(1).toString())
-                        .param("to", OffsetDateTime.now().plusMinutes(1).toString()))
+                        .param("from", Instant.now().minusSeconds(60).toString())
+                        .param("to", Instant.now().plusSeconds(60).toString()))
                 .andExpect(status().isConflict());
     }
 

@@ -1,7 +1,7 @@
 package com.senla.test.model.dto.response;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record TradingPairResponseDto(
 
@@ -9,6 +9,6 @@ public record TradingPairResponseDto(
 
         BigDecimal price,
 
-        LocalDateTime fetchedAt
+        Instant fetchedAt
 ) {
 }
